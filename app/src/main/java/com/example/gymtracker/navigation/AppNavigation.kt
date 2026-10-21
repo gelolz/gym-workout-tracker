@@ -5,13 +5,23 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.gymtracker.models.ExerciseItemRepository
+import com.example.gymtracker.models.FitnessGoalRepository
+import com.example.gymtracker.models.WorkoutRoutineFactory
+import com.example.gymtracker.models.WorkoutRoutineRepository
 import com.example.gymtracker.models.WorkoutViewModel
 import com.example.gymtracker.screens.*
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(
+    routineRepository: WorkoutRoutineRepository,
+    goalRepository: FitnessGoalRepository,
+    exerciseRepository: ExerciseItemRepository
+) {
     val navController = rememberNavController()
-    val viewModel: WorkoutViewModel = viewModel()
+    val viewModel: WorkoutViewModel = viewModel(
+        factory = WorkoutRoutineFactory(routineRepository, goalRepository, exerciseRepository)
+    )
 
     NavHost(
         navController = navController,

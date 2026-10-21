@@ -1,114 +1,164 @@
 package com.example.gymtracker.models
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.example.gymtracker.R
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
-class WorkoutViewModel : ViewModel() {
+class WorkoutViewModel(
+    private val workoutRepository: WorkoutRoutineRepository,
+    private val goalRepository: FitnessGoalRepository,
+    private val exerciseRepository: ExerciseItemRepository
+) : ViewModel() {
 
-    var routineList by mutableStateOf(
-        listOf(
-            WorkoutRoutine(1, "Chest & Triceps Hypertrophy", "Chest, Triceps", "Intermediate", R.drawable.ic_launcher_foreground),
-            WorkoutRoutine(2, "Leg Day Power", "Quads, Hamstrings, Calves", "Advanced", R.drawable.ic_launcher_foreground)
-        )
-    )
-        private set
-
-    var exerciseList by mutableStateOf(
-        listOf(
-            ExerciseItem(1, "Bench Press", "Chest", 4, 10, R.drawable.ic_launcher_foreground),
-            ExerciseItem(2, "Squat", "Legs", 4, 8, R.drawable.ic_launcher_foreground),
-            ExerciseItem(3, "Deadlift", "Back", 3, 5, R.drawable.ic_launcher_foreground)
-        )
-    )
-        private set
-
-    var goalList by mutableStateOf(
-        listOf(
-            FitnessGoal(1, "Bench Press 100kg", "2026-12-31", "High", false),
-            FitnessGoal(2, "Run 5k under 22 mins", "2026-06-30", "Medium", true)
-        )
-    )
-        private set
+    val routineList: Flow<List<WorkoutRoutine>> = workoutRepository.routine
+    val goalList: Flow<List<FitnessGoal>> = goalRepository.goal
+    val exerciseList: Flow<List<ExerciseItem>> = exerciseRepository.exercise
 
     // Routine CRUD
     fun deleteRoutine(id: Int) {
-        routineList = routineList.filter { it.id != id }
+        viewModelScope.launch {
+            val routine = routineList.first().find { it.id == id }
+            routine?.let {
+                workoutRepository.deleteRoutine(it)
+            }
+        }
     }
 
-    fun addRoutine(title: String, targetMuscle: String, difficulty: String) {
-        val newRoutine = WorkoutRoutine(
-            id = (routineList.maxOfOrNull { it.id } ?: 0) + 1,
-            title = title,
-            targetMuscle = targetMuscle,
-            difficulty = difficulty,
-            iconRes = R.drawable.ic_launcher_foreground
-        )
-        routineList = routineList + newRoutine
+    fun addRoutine(
+        title: String,
+        targetMuscle: String,
+        difficulty: String
+    ) {
+        viewModelScope.launch {
+            workoutRepository.addRoutine(
+                WorkoutRoutine(
+                    title = title,
+                    targetMuscle = targetMuscle,
+                    difficulty = difficulty
+                )
+            )
+        }
     }
 
-    fun getRoutineById(id: Int): WorkoutRoutine? {
-        return routineList.find { it.id == id }
-    }
-
-    fun updateRoutine(id: Int, title: String, targetMuscle: String, difficulty: String) {
-        routineList = routineList.map {
-            if (it.id == id) it.copy(title = title, targetMuscle = targetMuscle, difficulty = difficulty) else it
+    fun updateRoutine(
+        id: Int,
+        title: String,
+        targetMuscle: String,
+        difficulty: String
+    ) {
+        viewModelScope.launch {
+            val routine = routineList.first().find { it.id == id }
+            routine?.let {
+                workoutRepository.updateRoutine(
+                    routine = it.copy(
+                        title = title,
+                        targetMuscle = targetMuscle,
+                        difficulty = difficulty
+                    )
+                )
+            }
         }
     }
 
     // Exercise CRUD
     fun deleteExercise(id: Int) {
-        exerciseList = exerciseList.filter { it.id != id }
+        viewModelScope.launch {
+            val exercise = exerciseList.first().find { it.id == id }
+            exercise?.let {
+                exerciseRepository.deleteExercise(it)
+            }
+        }
     }
 
-    fun addExercise(name: String, muscleGroup: String, sets: Int, reps: Int) {
-        val newExercise = ExerciseItem(
-            id = (exerciseList.maxOfOrNull { it.id } ?: 0) + 1,
-            name = name,
-            muscleGroup = muscleGroup,
-            defaultSets = sets,
-            defaultReps = reps,
-            iconRes = R.drawable.ic_launcher_foreground
-        )
-        exerciseList = exerciseList + newExercise
+    fun addExercise(
+        name: String,
+        muscleGroup: String,
+        sets: Int,
+        reps: Int
+    ) {
+        viewModelScope.launch {
+            exerciseRepository.addExercise(
+                ExerciseItem(
+                    name = name,
+                    muscleGroup = muscleGroup,
+                    defaultSets = sets,
+                    defaultReps = reps,
+                    iconRes = 0
+                )
+            )
+        }
     }
 
-    fun getExerciseById(id: Int): ExerciseItem? {
-        return exerciseList.find { it.id == id }
-    }
-
-    fun updateExercise(id: Int, name: String, muscleGroup: String, sets: Int, reps: Int) {
-        exerciseList = exerciseList.map {
-            if (it.id == id) it.copy(name = name, muscleGroup = muscleGroup, defaultSets = sets, defaultReps = reps) else it
+    fun updateExercise(
+        id: Int,
+        name: String,
+        muscleGroup: String,
+        sets: Int,
+        reps: Int
+    ) {
+        viewModelScope.launch {
+            val exercise = exerciseList.first().find { it.id == id }
+            exercise?.let {
+                exerciseRepository.updateExercise(
+                    exercise = it.copy(
+                        name = name,
+                        muscleGroup = muscleGroup,
+                        defaultSets = sets,
+                        defaultReps = reps
+                    )
+                )
+            }
         }
     }
 
     // Goal CRUD
     fun deleteGoal(id: Int) {
-        goalList = goalList.filter { it.id != id }
+        viewModelScope.launch {
+            val goal = goalList.first().find { it.id == id }
+            goal?.let {
+                goalRepository.deleteGoal(it)
+            }
+        }
     }
 
-    fun addGoal(goalName: String, targetDate: String, priority: String) {
-        val newGoal = FitnessGoal(
-            id = (goalList.maxOfOrNull { it.id } ?: 0) + 1,
-            goalName = goalName,
-            targetDate = targetDate,
-            priority = priority,
-            isCompleted = false
-        )
-        goalList = goalList + newGoal
+    fun addGoal(
+        goalName: String,
+        targetDate: String,
+        priority: String
+    ) {
+        viewModelScope.launch {
+            goalRepository.addGoal(
+                FitnessGoal(
+                    goalName = goalName,
+                    targetDate = targetDate,
+                    priority = priority,
+                    isCompleted = false
+                )
+            )
+        }
     }
 
-    fun getGoalById(id: Int): FitnessGoal? {
-        return goalList.find { it.id == id }
-    }
-
-    fun updateGoal(id: Int, goalName: String, targetDate: String, priority: String, isCompleted: Boolean) {
-        goalList = goalList.map {
-            if (it.id == id) it.copy(goalName = goalName, targetDate = targetDate, priority = priority, isCompleted = isCompleted) else it
+    fun updateGoal(
+        id: Int,
+        goalName: String,
+        targetDate: String,
+        priority: String,
+        isCompleted: Boolean
+    ) {
+        viewModelScope.launch {
+            val goal = goalList.first().find { it.id == id }
+            goal?.let {
+                goalRepository.updateGoal(
+                    goal = it.copy(
+                        goalName = goalName,
+                        targetDate = targetDate,
+                        priority = priority,
+                        isCompleted = isCompleted
+                    )
+                )
+            }
         }
     }
 }

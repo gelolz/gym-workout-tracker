@@ -18,11 +18,20 @@ fun UpdateRoutineScreen(
     workoutModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
-    val routine = workoutModel.getRoutineById(routineId)
+    val routineList by workoutModel.routineList.collectAsState(initial = emptyList())
+    val routine = routineList.find { it.id == routineId }
 
-    var title by remember { mutableStateOf(routine?.title ?: "") }
-    var targetMuscle by remember { mutableStateOf(routine?.targetMuscle ?: "") }
-    var difficulty by remember { mutableStateOf(routine?.difficulty ?: "") }
+    var title by remember { mutableStateOf("") }
+    var targetMuscle by remember { mutableStateOf("") }
+    var difficulty by remember { mutableStateOf("") }
+
+    LaunchedEffect(routine) {
+        routine?.let {
+            title = it.title
+            targetMuscle = it.targetMuscle
+            difficulty = it.difficulty
+        }
+    }
 
     Column(
         modifier = Modifier

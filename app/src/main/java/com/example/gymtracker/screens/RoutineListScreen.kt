@@ -11,6 +11,8 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,6 +28,7 @@ fun RoutineListScreen(
     workoutModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
+    val routineList by workoutModel.routineList.collectAsState(initial = emptyList())
 
     Scaffold(
         topBar = {
@@ -57,7 +60,7 @@ fun RoutineListScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                items(workoutModel.routineList) { routine ->
+                items(routineList) { routine ->
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()

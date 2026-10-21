@@ -11,6 +11,8 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,6 +28,7 @@ fun GoalListScreen(
     viewModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
+    val goalList by viewModel.goalList.collectAsState(initial = emptyList())
 
     Scaffold(
         topBar = {
@@ -54,7 +57,7 @@ fun GoalListScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                items(viewModel.goalList) { goal ->
+                items(goalList) { goal ->
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -87,7 +90,7 @@ fun GoalListScreen(
                             Text(text = "📅 Target Date: ${goal.targetDate}", style = MaterialTheme.typography.bodyMedium)
                             Text(text = "⭐ Priority: ${goal.priority}", style = MaterialTheme.typography.bodySmall)
 
-Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
 
                             OutlinedButton(
                                 modifier = Modifier.fillMaxWidth(),

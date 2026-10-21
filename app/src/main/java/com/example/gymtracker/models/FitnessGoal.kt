@@ -1,7 +1,12 @@
 package com.example.gymtracker.models
 
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity
 data class FitnessGoal(
-    val id: Int,
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
     val goalName: String,
     val targetDate: String,
     val priority: String,

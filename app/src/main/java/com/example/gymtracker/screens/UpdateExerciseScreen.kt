@@ -18,12 +18,22 @@ fun UpdateExerciseScreen(
     viewModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
-    val exercise = viewModel.getExerciseById(exerciseId)
+    val exerciseList by viewModel.exerciseList.collectAsState(initial = emptyList())
+    val exercise = exerciseList.find { it.id == exerciseId }
 
-    var name by remember { mutableStateOf(exercise?.name ?: "") }
-    var muscleGroup by remember { mutableStateOf(exercise?.muscleGroup ?: "") }
-    var setsStr by remember { mutableStateOf(exercise?.defaultSets?.toString() ?: "") }
-    var repsStr by remember { mutableStateOf(exercise?.defaultReps?.toString() ?: "") }
+    var name by remember { mutableStateOf("") }
+    var muscleGroup by remember { mutableStateOf("") }
+    var setsStr by remember { mutableStateOf("") }
+    var repsStr by remember { mutableStateOf("") }
+
+    LaunchedEffect(exercise) {
+        exercise?.let {
+            name = it.name
+            muscleGroup = it.muscleGroup
+            setsStr = it.defaultSets.toString()
+            repsStr = it.defaultReps.toString()
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),

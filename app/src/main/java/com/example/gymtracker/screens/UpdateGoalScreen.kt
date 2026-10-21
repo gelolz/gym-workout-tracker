@@ -18,12 +18,22 @@ fun UpdateGoalScreen(
     viewModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
-    val goal = viewModel.getGoalById(goalId)
+    val goalList by viewModel.goalList.collectAsState(initial = emptyList())
+    val goal = goalList.find { it.id == goalId }
 
-    var goalName by remember { mutableStateOf(goal?.goalName ?: "") }
-    var targetDate by remember { mutableStateOf(goal?.targetDate ?: "") }
-    var priority by remember { mutableStateOf(goal?.priority ?: "") }
-    var isCompleted by remember { mutableStateOf(goal?.isCompleted ?: false) }
+    var goalName by remember { mutableStateOf("") }
+    var targetDate by remember { mutableStateOf("") }
+    var priority by remember { mutableStateOf("") }
+    var isCompleted by remember { mutableStateOf(false) }
+
+    LaunchedEffect(goal) {
+        goal?.let {
+            goalName = it.goalName
+            targetDate = it.targetDate
+            priority = it.priority
+            isCompleted = it.isCompleted
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
