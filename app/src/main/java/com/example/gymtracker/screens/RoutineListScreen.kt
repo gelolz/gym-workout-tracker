@@ -11,8 +11,6 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -25,10 +23,10 @@ import com.example.gymtracker.models.WorkoutViewModel
 @Composable
 fun RoutineListScreen(
     navController: NavController,
-    workoutModel: WorkoutViewModel
+    viewModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
-    val routineList by workoutModel.routineList.collectAsState(initial = emptyList())
+    val routine = viewModel.routine.value
 
     Scaffold(
         topBar = {
@@ -60,7 +58,7 @@ fun RoutineListScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                items(routineList) { routine ->
+                items(routine) { routine ->
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -109,7 +107,7 @@ fun RoutineListScreen(
                             OutlinedButton(
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = {
-                                    workoutModel.deleteRoutine(routine.id)
+                                    viewModel.deleteRoutine(routine.id)
                                     Toast.makeText(context, "Deleted: ${routine.title}", Toast.LENGTH_SHORT).show()
                                 },
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)

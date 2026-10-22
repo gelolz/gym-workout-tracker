@@ -11,8 +11,6 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -27,7 +25,7 @@ fun ExerciseLibraryScreen(
     viewModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
-    val exerciseList by viewModel.exerciseList.collectAsState(initial = emptyList())
+    val exercise = viewModel.exercise.value
 
     Scaffold(
         topBar = {
@@ -56,7 +54,7 @@ fun ExerciseLibraryScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                items(exerciseList) { exercise ->
+                items(exercise) { exercise ->
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()

@@ -1,5 +1,6 @@
 package com.example.gymtracker.screens
 
+
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -10,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.gymtracker.models.WorkoutViewModel
+import kotlinx.coroutines.NonCancellable.isCompleted
 
 @Composable
 fun AddGoalScreen(
@@ -41,7 +43,7 @@ fun AddGoalScreen(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         if (goalName.isNotBlank() && targetDate.isNotBlank() && priority.isNotBlank()) {
-                            viewModel.addGoal(goalName, targetDate, priority)
+                            viewModel.addGoal(goalName, targetDate, priority, isCompleted )
                             Toast.makeText(context, "Goal added!", Toast.LENGTH_SHORT).show()
                             navController.popBackStack()
                         } else {

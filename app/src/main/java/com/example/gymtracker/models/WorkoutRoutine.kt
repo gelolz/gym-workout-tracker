@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 @Entity
 data class WorkoutRoutine(
     @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
+    val id: String = "",
     val title: String,
     val targetMuscle: String,
     val difficulty: String

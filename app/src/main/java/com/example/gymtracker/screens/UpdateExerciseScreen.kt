@@ -13,27 +13,18 @@ import com.example.gymtracker.models.WorkoutViewModel
 
 @Composable
 fun UpdateExerciseScreen(
-    exerciseId: Int,
+    exerciseId: String,
     navController: NavController,
     viewModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
-    val exerciseList by viewModel.exerciseList.collectAsState(initial = emptyList())
+    val exerciseList = viewModel.exercise.value
     val exercise = exerciseList.find { it.id == exerciseId }
 
-    var name by remember { mutableStateOf("") }
-    var muscleGroup by remember { mutableStateOf("") }
-    var setsStr by remember { mutableStateOf("") }
-    var repsStr by remember { mutableStateOf("") }
-
-    LaunchedEffect(exercise) {
-        exercise?.let {
-            name = it.name
-            muscleGroup = it.muscleGroup
-            setsStr = it.defaultSets.toString()
-            repsStr = it.defaultReps.toString()
-        }
-    }
+    var name by remember(exercise) { mutableStateOf(exercise?.name ?: "") }
+    var muscleGroup by remember(exercise) { mutableStateOf(exercise?.muscleGroup ?: "") }
+    var setsStr by remember(exercise) { mutableStateOf(exercise?.defaultSets?.toString() ?: "") }
+    var repsStr by remember(exercise) { mutableStateOf(exercise?.defaultReps?.toString() ?: "") }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),

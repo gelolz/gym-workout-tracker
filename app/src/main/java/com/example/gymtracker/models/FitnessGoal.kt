@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 @Entity
 data class FitnessGoal(
     @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
+    val id: String = "",
     val goalName: String,
     val targetDate: String,
     val priority: String,

@@ -1,10 +1,8 @@
 package com.example.gymtracker.models
 
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 class WorkoutViewModel(
     private val workoutRepository: WorkoutRoutineRepository,
@@ -12,18 +10,30 @@ class WorkoutViewModel(
     private val exerciseRepository: ExerciseItemRepository
 ) : ViewModel() {
 
-    val routineList: Flow<List<WorkoutRoutine>> = workoutRepository.routine
-    val goalList: Flow<List<FitnessGoal>> = goalRepository.goal
-    val exerciseList: Flow<List<ExerciseItem>> = exerciseRepository.exercise
+    private val _routines = mutableStateOf<List<WorkoutRoutine>>(emptyList())
+    val routine: State<List<WorkoutRoutine>> = _routines
+
+    init {
+        getRoutine()
+    }
+
+    private val _exercise = mutableStateOf<List<ExerciseItem>>(emptyList())
+    val exercise: State<List<ExerciseItem>> = _exercise
+
+    init {
+        getExercise()
+    }
+
+    private val _goal = mutableStateOf<List<FitnessGoal>>(emptyList())
+    val goal: State<List<FitnessGoal>> = _goal
+
+    init {
+        getGoal()
+    }
 
     // Routine CRUD
-    fun deleteRoutine(id: Int) {
-        viewModelScope.launch {
-            val routine = routineList.first().find { it.id == id }
-            routine?.let {
-                workoutRepository.deleteRoutine(it)
-            }
-        }
+    fun deleteRoutine(id: String) {
+        workoutRepository.deleteRoutine(id)
     }
 
     fun addRoutine(
@@ -31,45 +41,32 @@ class WorkoutViewModel(
         targetMuscle: String,
         difficulty: String
     ) {
-        viewModelScope.launch {
-            workoutRepository.addRoutine(
-                WorkoutRoutine(
-                    title = title,
-                    targetMuscle = targetMuscle,
-                    difficulty = difficulty
-                )
-            )
-        }
+        val routineModel = WorkoutRoutine(
+            title = title,
+            targetMuscle = targetMuscle,
+            difficulty = difficulty
+        )
+        workoutRepository.addRoutine(routineModel)
     }
 
     fun updateRoutine(
-        id: Int,
+        id: String,
         title: String,
         targetMuscle: String,
         difficulty: String
     ) {
-        viewModelScope.launch {
-            val routine = routineList.first().find { it.id == id }
-            routine?.let {
-                workoutRepository.updateRoutine(
-                    routine = it.copy(
-                        title = title,
-                        targetMuscle = targetMuscle,
-                        difficulty = difficulty
-                    )
-                )
-            }
+        workoutRepository.updateRoutine(id, title, targetMuscle, difficulty)
+    }
+
+    fun getRoutine() {
+        workoutRepository.getRoutine { result ->
+            _routines.value = result
         }
     }
 
     // Exercise CRUD
-    fun deleteExercise(id: Int) {
-        viewModelScope.launch {
-            val exercise = exerciseList.first().find { it.id == id }
-            exercise?.let {
-                exerciseRepository.deleteExercise(it)
-            }
-        }
+    fun deleteExercise(id: String) {
+        exerciseRepository.deleteExercise(id)
     }
 
     fun addExercise(
@@ -78,87 +75,64 @@ class WorkoutViewModel(
         sets: Int,
         reps: Int
     ) {
-        viewModelScope.launch {
-            exerciseRepository.addExercise(
-                ExerciseItem(
-                    name = name,
-                    muscleGroup = muscleGroup,
-                    defaultSets = sets,
-                    defaultReps = reps,
-                    iconRes = 0
-                )
-            )
-        }
+        val exerciseModel = ExerciseItem(
+            name = name,
+            muscleGroup = muscleGroup,
+            defaultSets = sets,
+            defaultReps = reps
+        )
+        exerciseRepository.addExercise(exerciseModel)
     }
 
     fun updateExercise(
-        id: Int,
+        id: String,
         name: String,
         muscleGroup: String,
         sets: Int,
         reps: Int
     ) {
-        viewModelScope.launch {
-            val exercise = exerciseList.first().find { it.id == id }
-            exercise?.let {
-                exerciseRepository.updateExercise(
-                    exercise = it.copy(
-                        name = name,
-                        muscleGroup = muscleGroup,
-                        defaultSets = sets,
-                        defaultReps = reps
-                    )
-                )
-            }
+        exerciseRepository.updateExercise(id, name, muscleGroup, sets, reps)
+    }
+
+    fun getExercise() {
+        exerciseRepository.getExercise { result ->
+            _exercise.value = result
         }
     }
 
     // Goal CRUD
-    fun deleteGoal(id: Int) {
-        viewModelScope.launch {
-            val goal = goalList.first().find { it.id == id }
-            goal?.let {
-                goalRepository.deleteGoal(it)
-            }
-        }
+    fun deleteGoal(id: String) {
+        goalRepository.deleteGoal(id)
     }
 
     fun addGoal(
         goalName: String,
         targetDate: String,
-        priority: String
+        priority: String,
+        isCompleted: Boolean
     ) {
-        viewModelScope.launch {
-            goalRepository.addGoal(
-                FitnessGoal(
-                    goalName = goalName,
-                    targetDate = targetDate,
-                    priority = priority,
-                    isCompleted = false
-                )
-            )
-        }
+        val goalModel = FitnessGoal(
+            goalName = goalName,
+            targetDate = targetDate,
+            priority = priority,
+            isCompleted = isCompleted
+        )
+        goalRepository.addGoal(goalModel)
     }
 
     fun updateGoal(
-        id: Int,
+        id: String,
         goalName: String,
         targetDate: String,
         priority: String,
         isCompleted: Boolean
     ) {
-        viewModelScope.launch {
-            val goal = goalList.first().find { it.id == id }
-            goal?.let {
-                goalRepository.updateGoal(
-                    goal = it.copy(
-                        goalName = goalName,
-                        targetDate = targetDate,
-                        priority = priority,
-                        isCompleted = isCompleted
-                    )
-                )
-            }
+        goalRepository.updateGoal(id, goalName, targetDate, priority, isCompleted)
+    }
+
+    fun getGoal() {
+        goalRepository.getGoal { result ->
+            _goal.value = result
         }
     }
 }

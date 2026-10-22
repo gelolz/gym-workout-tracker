@@ -13,25 +13,17 @@ import com.example.gymtracker.models.WorkoutViewModel
 
 @Composable
 fun UpdateRoutineScreen(
-    routineId: Int,
+    routineId: String,
     navController: NavController,
     workoutModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
-    val routineList by workoutModel.routineList.collectAsState(initial = emptyList())
+    val routineList = workoutModel.routine.value
     val routine = routineList.find { it.id == routineId }
 
-    var title by remember { mutableStateOf("") }
-    var targetMuscle by remember { mutableStateOf("") }
-    var difficulty by remember { mutableStateOf("") }
-
-    LaunchedEffect(routine) {
-        routine?.let {
-            title = it.title
-            targetMuscle = it.targetMuscle
-            difficulty = it.difficulty
-        }
-    }
+    var title by remember(routine) { mutableStateOf(routine?.title ?: "") }
+    var targetMuscle by remember(routine) { mutableStateOf(routine?.targetMuscle ?: "") }
+    var difficulty by remember(routine) { mutableStateOf(routine?.difficulty ?: "") }
 
     Column(
         modifier = Modifier

@@ -13,27 +13,18 @@ import com.example.gymtracker.models.WorkoutViewModel
 
 @Composable
 fun UpdateGoalScreen(
-    goalId: Int,
+    goalId: String,
     navController: NavController,
     viewModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
-    val goalList by viewModel.goalList.collectAsState(initial = emptyList())
+    val goalList = viewModel.goal.value
     val goal = goalList.find { it.id == goalId }
 
-    var goalName by remember { mutableStateOf("") }
-    var targetDate by remember { mutableStateOf("") }
-    var priority by remember { mutableStateOf("") }
-    var isCompleted by remember { mutableStateOf(false) }
-
-    LaunchedEffect(goal) {
-        goal?.let {
-            goalName = it.goalName
-            targetDate = it.targetDate
-            priority = it.priority
-            isCompleted = it.isCompleted
-        }
-    }
+    var goalName by remember(goal) { mutableStateOf(goal?.goalName ?: "") }
+    var targetDate by remember(goal) { mutableStateOf(goal?.targetDate ?: "") }
+    var priority by remember(goal) { mutableStateOf(goal?.priority ?: "") }
+    var isCompleted by remember(goal) { mutableStateOf(goal?.isCompleted ?: false) }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),

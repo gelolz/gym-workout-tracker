@@ -13,12 +13,11 @@ import com.example.gymtracker.models.WorkoutViewModel
 import com.example.gymtracker.screens.*
 
 @Composable
-fun AppNavigation(
-    routineRepository: WorkoutRoutineRepository,
-    goalRepository: FitnessGoalRepository,
-    exerciseRepository: ExerciseItemRepository
-) {
+fun AppNavigation() {
     val navController = rememberNavController()
+    val routineRepository = WorkoutRoutineRepository()
+    val exerciseRepository = ExerciseItemRepository()
+    val goalRepository = FitnessGoalRepository()
     val viewModel: WorkoutViewModel = viewModel(
         factory = WorkoutRoutineFactory(routineRepository, goalRepository, exerciseRepository)
     )
@@ -38,7 +37,7 @@ fun AppNavigation(
             AddRoutineScreen(navController, viewModel)
         }
         composable("updateroutine/{routineid}") { entry ->
-            val id = entry.arguments?.getString("routineid")?.toIntOrNull() ?: -1
+            val id = entry.arguments?.getString("routineid") ?: ""
             UpdateRoutineScreen(id, navController, viewModel)
         }
         // Exercises
@@ -49,7 +48,7 @@ fun AppNavigation(
             AddExerciseScreen(navController, viewModel)
         }
         composable("updateexercise/{exerciseid}") { entry ->
-            val id = entry.arguments?.getString("exerciseid")?.toIntOrNull() ?: -1
+            val id = entry.arguments?.getString("exerciseid") ?: ""
             UpdateExerciseScreen(id, navController, viewModel)
         }
         // Goals
@@ -60,7 +59,7 @@ fun AppNavigation(
             AddGoalScreen(navController, viewModel)
         }
         composable("updategoal/{goalid}") { entry ->
-            val id = entry.arguments?.getString("goalid")?.toIntOrNull() ?: -1
+            val id = entry.arguments?.getString("goalid") ?: ""
             UpdateGoalScreen(id, navController, viewModel)
         }
     }
