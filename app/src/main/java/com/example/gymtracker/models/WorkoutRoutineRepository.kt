@@ -18,8 +18,8 @@ class WorkoutRoutineRepository {
             .addOnSuccessListener {
                 Log.d("RoutineRepo", "Routine Added Successfully")
             }
-            .addOnFailureListener { e ->
-                Log.e("RoutineRepo", "Error encountered while saving", e)
+            .addOnFailureListener {
+                Log.d("RoutineRepo", "Error encountered while saving")
             }
     }
 
@@ -27,7 +27,7 @@ class WorkoutRoutineRepository {
         db.collection("coll_WorkoutRoutines")
             .addSnapshotListener { snapshots, exception ->
                 if (exception != null) {
-                    Log.e("RoutineRepo", "Error fetching routines: $exception")
+                    Log.d("RoutineRepo", "Error fetching routines: $exception")
                     onResult(emptyList())
                 }
                 if (snapshots != null) {
@@ -44,19 +44,19 @@ class WorkoutRoutineRepository {
             }
     }
 
-    fun updateRoutine(id: String, title: String, targetMuscle: String, difficulty: String) {
-        val routine = hashMapOf(
-            "Difficulty" to difficulty,
-            "Routine Title" to title,
-            "Target Muscles" to targetMuscle
+    fun updateRoutine(workoutRoutine: WorkoutRoutine) {
+        val routineMap = mapOf(
+            "Difficulty" to workoutRoutine.difficulty,
+            "Routine Title" to workoutRoutine.title,
+            "Target Muscles" to workoutRoutine.targetMuscle
         )
-        db.collection("coll_WorkoutRoutines").document(id)
-            .set(routine)
+        db.collection("coll_WorkoutRoutines").document(workoutRoutine.id)
+            .set(routineMap)
             .addOnSuccessListener {
                 Log.d("RoutineRepo", "Routine Updated Successfully")
             }
-            .addOnFailureListener { e ->
-                Log.e("RoutineRepo", "Error updating routine", e)
+            .addOnFailureListener {
+                Log.d("RoutineRepo", "Error updating routine")
             }
     }
 
@@ -66,8 +66,8 @@ class WorkoutRoutineRepository {
             .addOnSuccessListener {
                 Log.d("RoutineRepo", "Routine Deleted Successfully")
             }
-            .addOnFailureListener { e ->
-                Log.e("RoutineRepo", "Error deleting routine", e)
+            .addOnFailureListener {
+                Log.d("RoutineRepo", "Error deleting routine")
             }
     }
 }

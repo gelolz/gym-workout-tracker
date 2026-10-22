@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.gymtracker.models.WorkoutRoutine
 import com.example.gymtracker.models.WorkoutViewModel
 
 @Composable
@@ -72,7 +73,13 @@ fun UpdateRoutineScreen(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         if (title.isNotBlank() && targetMuscle.isNotBlank() && difficulty.isNotBlank()) {
-                            workoutModel.updateRoutine(routineId, title, targetMuscle, difficulty)
+                            val updatedRoutine = WorkoutRoutine(
+                                id = routineId,
+                                title = title,
+                                targetMuscle = targetMuscle,
+                                difficulty = difficulty
+                            )
+                            workoutModel.updateRoutine(updatedRoutine)
                             Toast.makeText(context, "Routine updated successfully!", Toast.LENGTH_SHORT).show()
                             navController.popBackStack()
                         } else {

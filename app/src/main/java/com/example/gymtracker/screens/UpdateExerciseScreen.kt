@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.gymtracker.models.ExerciseItem
 import com.example.gymtracker.models.WorkoutViewModel
 
 @Composable
@@ -49,7 +50,14 @@ fun UpdateExerciseScreen(
                         val sets = setsStr.toIntOrNull()
                         val reps = repsStr.toIntOrNull()
                         if (name.isNotBlank() && muscleGroup.isNotBlank() && sets != null && reps != null) {
-                            viewModel.updateExercise(exerciseId, name, muscleGroup, sets, reps)
+                            val updatedExercise = ExerciseItem(
+                                id = exerciseId,
+                                name = name,
+                                muscleGroup = muscleGroup,
+                                defaultSets = sets,
+                                defaultReps = reps
+                            )
+                            viewModel.updateExercise(updatedExercise)
                             Toast.makeText(context, "Exercise updated!", Toast.LENGTH_SHORT).show()
                             navController.popBackStack()
                         } else {

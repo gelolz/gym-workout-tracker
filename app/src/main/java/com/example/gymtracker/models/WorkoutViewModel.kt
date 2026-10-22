@@ -49,13 +49,8 @@ class WorkoutViewModel(
         workoutRepository.addRoutine(routineModel)
     }
 
-    fun updateRoutine(
-        id: String,
-        title: String,
-        targetMuscle: String,
-        difficulty: String
-    ) {
-        workoutRepository.updateRoutine(id, title, targetMuscle, difficulty)
+    fun updateRoutine(routine: WorkoutRoutine) {
+        workoutRepository.updateRoutine(routine)
     }
 
     fun getRoutine() {
@@ -84,14 +79,8 @@ class WorkoutViewModel(
         exerciseRepository.addExercise(exerciseModel)
     }
 
-    fun updateExercise(
-        id: String,
-        name: String,
-        muscleGroup: String,
-        sets: Int,
-        reps: Int
-    ) {
-        exerciseRepository.updateExercise(id, name, muscleGroup, sets, reps)
+    fun updateExercise(exercise: ExerciseItem) {
+        exerciseRepository.updateExercise(exercise)
     }
 
     fun getExercise() {
@@ -120,14 +109,8 @@ class WorkoutViewModel(
         goalRepository.addGoal(goalModel)
     }
 
-    fun updateGoal(
-        id: String,
-        goalName: String,
-        targetDate: String,
-        priority: String,
-        isCompleted: Boolean
-    ) {
-        goalRepository.updateGoal(id, goalName, targetDate, priority, isCompleted)
+    fun updateGoal(goal: FitnessGoal) {
+        goalRepository.updateGoal(goal)
     }
 
     fun getGoal() {

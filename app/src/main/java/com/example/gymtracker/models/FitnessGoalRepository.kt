@@ -19,8 +19,8 @@ class FitnessGoalRepository {
             .addOnSuccessListener {
                 Log.d("GoalRepo", "Goal Added Successfully")
             }
-            .addOnFailureListener { e ->
-                Log.e("GoalRepo", "Error encountered while saving", e)
+            .addOnFailureListener {
+                Log.d("GoalRepo", "Error encountered while saving")
             }
     }
 
@@ -28,7 +28,7 @@ class FitnessGoalRepository {
         db.collection("coll_FitnessGoal")
             .addSnapshotListener { snapshots, exception ->
                 if (exception != null) {
-                    Log.e("GoalRepo", "Error fetching goals: $exception")
+                    Log.d("GoalRepo", "Error fetching goals: $exception")
                     onResult(emptyList())
                 }
                 if (snapshots != null) {
@@ -46,20 +46,20 @@ class FitnessGoalRepository {
             }
     }
 
-    fun updateGoal(id: String, goalName: String, targetDate: String, priority: String, isCompleted: Boolean) {
-        val goal = hashMapOf(
-            "goalName" to goalName,
-            "isCompleted" to isCompleted,
-            "priority" to priority,
-            "targetDate" to targetDate
+    fun updateGoal(fitnessGoal: FitnessGoal) {
+        val goalMap = mapOf(
+            "goalName" to fitnessGoal.goalName,
+            "isCompleted" to fitnessGoal.isCompleted,
+            "priority" to fitnessGoal.priority,
+            "targetDate" to fitnessGoal.targetDate
         )
-        db.collection("coll_FitnessGoal").document(id)
-            .set(goal)
+        db.collection("coll_FitnessGoal").document(fitnessGoal.id)
+            .set(goalMap)
             .addOnSuccessListener {
                 Log.d("GoalRepo", "Goal Updated Successfully")
             }
-            .addOnFailureListener { e ->
-                Log.e("GoalRepo", "Error updating goal", e)
+            .addOnFailureListener {
+                Log.d("GoalRepo", "Error updating goal")
             }
     }
 

@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.gymtracker.models.FitnessGoal
 import com.example.gymtracker.models.WorkoutViewModel
 
 @Composable
@@ -55,7 +56,14 @@ fun UpdateGoalScreen(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         if (goalName.isNotBlank() && targetDate.isNotBlank() && priority.isNotBlank()) {
-                            viewModel.updateGoal(goalId, goalName, targetDate, priority, isCompleted)
+                            val updatedGoal = FitnessGoal(
+                                id = goalId,
+                                goalName = goalName,
+                                targetDate = targetDate,
+                                priority = priority,
+                                isCompleted = isCompleted
+                            )
+                            viewModel.updateGoal(updatedGoal)
                             Toast.makeText(context, "Goal updated!", Toast.LENGTH_SHORT).show()
                             navController.popBackStack()
                         } else {
