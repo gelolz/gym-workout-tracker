@@ -22,7 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.gymtracker.models.WorkoutRoutine
-import com.example.gymtracker.models.WorkoutViewModel
+import com.example.gymtracker.viewmodel.WorkoutViewModel
 import com.example.gymtracker.ui.theme.AdvancedRed
 import com.example.gymtracker.ui.theme.BeginnerGreen
 import com.example.gymtracker.ui.theme.IntermediateAmber

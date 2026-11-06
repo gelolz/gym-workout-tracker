@@ -21,7 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.gymtracker.models.WorkoutViewModel
+import com.example.gymtracker.viewmodel.WorkoutViewModel
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -17,13 +17,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.gymtracker.models.ExerciseItemRepository
-import com.example.gymtracker.models.FitnessGoalRepository
-import com.example.gymtracker.models.MealLogRepository
-import com.example.gymtracker.models.WorkoutLogRepository
+import com.example.gymtracker.repository.ExerciseItemRepository
+import com.example.gymtracker.repository.FitnessGoalRepository
+import com.example.gymtracker.repository.MealLogRepository
+import com.example.gymtracker.repository.WorkoutLogRepository
 import com.example.gymtracker.models.WorkoutRoutineFactory
-import com.example.gymtracker.models.WorkoutRoutineRepository
-import com.example.gymtracker.models.WorkoutViewModel
+import com.example.gymtracker.repository.WorkoutRoutineRepository
+import com.example.gymtracker.viewmodel.WorkoutViewModel
 import com.example.gymtracker.screens.*
 
 sealed class BottomNavItem(val route: String, val title: String, val icon: ImageVector) {

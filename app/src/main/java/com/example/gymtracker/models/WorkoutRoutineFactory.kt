@@ -2,6 +2,12 @@ package com.example.gymtracker.models
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.example.gymtracker.repository.ExerciseItemRepository
+import com.example.gymtracker.repository.FitnessGoalRepository
+import com.example.gymtracker.repository.MealLogRepository
+import com.example.gymtracker.repository.WorkoutLogRepository
+import com.example.gymtracker.repository.WorkoutRoutineRepository
+import com.example.gymtracker.viewmodel.WorkoutViewModel
 
 class WorkoutRoutineFactory(
     private val routineRepository: WorkoutRoutineRepository,

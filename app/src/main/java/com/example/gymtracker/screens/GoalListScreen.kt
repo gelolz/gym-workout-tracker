@@ -23,7 +23,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.gymtracker.models.FitnessGoal
-import com.example.gymtracker.models.WorkoutViewModel
+import com.example.gymtracker.viewmodel.WorkoutViewModel
 import com.example.gymtracker.ui.theme.PriorityHigh
 import com.example.gymtracker.ui.theme.PriorityLow
 import com.example.gymtracker.ui.theme.PriorityMedium
