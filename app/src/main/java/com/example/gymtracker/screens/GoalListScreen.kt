@@ -5,19 +5,28 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.gymtracker.models.FitnessGoal
 import com.example.gymtracker.models.WorkoutViewModel
+import com.example.gymtracker.ui.theme.PriorityHigh
+import com.example.gymtracker.ui.theme.PriorityLow
+import com.example.gymtracker.ui.theme.PriorityMedium
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,85 +35,282 @@ fun GoalListScreen(
     viewModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
-    val goal = viewModel.goal.value
+    val goals = viewModel.goal.value
+    var selectedFilterTab by remember { mutableIntStateOf(0) } // 0: All, 1: In Progress, 2: Completed
+    var goalToDelete by remember { mutableStateOf<FitnessGoal?>(null) }
+
+    val filteredGoals = remember(goals, selectedFilterTab) {
+        when (selectedFilterTab) {
+            1 -> goals.filter { !it.isCompleted }
+            2 -> goals.filter { it.isCompleted }
+            else -> goals
+        }
+    }
+
+    if (goalToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { goalToDelete = null },
+            title = { Text("Delete Goal") },
+            text = { Text("Are you sure you want to delete '${goalToDelete?.goalName}'?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        goalToDelete?.let {
+                            viewModel.deleteGoal(it.id)
+                            Toast.makeText(context, "Deleted: ${it.goalName}", Toast.LENGTH_SHORT).show()
+                        }
+                        goalToDelete = null
+                    }
+                ) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { goalToDelete = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Fitness Goals", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { navController.navigate("addgoal") }) {
-                Icon(Icons.Default.Add, contentDescription = "Add Goal")
-            }
+            ExtendedFloatingActionButton(
+                onClick = { navController.navigate("addgoal") },
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                text = { Text("Add Goal") },
+                containerColor = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary
+            )
         }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .padding(paddingValues)
-                .padding(16.dp)
                 .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+            // Tab Row Filter
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier.fillMaxWidth()
             ) {
-                items(goal) { goal ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { navController.navigate("updategoal/${goal.id}") },
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                SegmentedButton(
+                    selected = selectedFilterTab == 0,
+                    onClick = { selectedFilterTab = 0 },
+                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3)
+                ) {
+                    Text("All (${goals.size})")
+                }
+                SegmentedButton(
+                    selected = selectedFilterTab == 1,
+                    onClick = { selectedFilterTab = 1 },
+                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3)
+                ) {
+                    Text("Active (${goals.count { !it.isCompleted }})")
+                }
+                SegmentedButton(
+                    selected = selectedFilterTab == 2,
+                    onClick = { selectedFilterTab = 2 },
+                    shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3)
+                ) {
+                    Text("Done (${goals.count { it.isCompleted }})")
+                }
+            }
+
+            if (filteredGoals.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            modifier = Modifier.size(64.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(text = goal.goalName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                                Surface(
-                                    color = if (goal.isCompleted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                                    shape = MaterialTheme.shapes.small
-                                ) {
-                                    Text(
-                                        text = if (goal.isCompleted) "Completed" else "In Progress",
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                }
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.EmojiEvents,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(32.dp),
+                                    tint = MaterialTheme.colorScheme.tertiary
+                                )
                             }
-                            Text(text = "📅 Target Date: ${goal.targetDate}", style = MaterialTheme.typography.bodyMedium)
-                            Text(text = "⭐ Priority: ${goal.priority}", style = MaterialTheme.typography.bodySmall)
-
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            OutlinedButton(
-                                modifier = Modifier.fillMaxWidth(),
-                                onClick = {
-                                    viewModel.deleteGoal(goal.id)
-                                    Toast.makeText(context, "Deleted goal", Toast.LENGTH_SHORT).show()
-                                },
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                        }
+                        Text(
+                            text = if (goals.isEmpty()) "No fitness goals set yet" else "No goals in this tab",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        if (goals.isEmpty()) {
+                            Text(
+                                text = "Set milestones and track your fitness accomplishments",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Button(
+                                onClick = { navController.navigate("addgoal") },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
                             ) {
-                                Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Delete Goal")
+                                Text("Add First Goal")
                             }
                         }
                     }
                 }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 80.dp)
+                ) {
+                    items(filteredGoals) { goal ->
+                        GoalCard(
+                            goal = goal,
+                            onToggleCompletion = {
+                                val updated = goal.copy(isCompleted = !goal.isCompleted)
+                                viewModel.updateGoal(updated)
+                            },
+                            onEdit = { navController.navigate("updategoal/${goal.id}") },
+                            onDelete = { goalToDelete = goal }
+                        )
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+fun GoalCard(
+    goal: FitnessGoal,
+    onToggleCompletion: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    ElevatedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onEdit() },
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Checkbox(
+                        checked = goal.isCompleted,
+                        onCheckedChange = { onToggleCompletion() }
+                    )
+
+                    Text(
+                        text = goal.goalName,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        textDecoration = if (goal.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
+                        color = if (goal.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                PriorityBadge(priority = goal.priority)
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CalendarToday,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = goal.targetDate.ifBlank { "No target date" },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                Row {
+                    IconButton(onClick = onEdit) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = "Edit",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    IconButton(onClick = onDelete) {
+                        Icon(
+                            imageVector = Icons.Default.DeleteOutline,
+                            contentDescription = "Delete",
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PriorityBadge(priority: String) {
+    val (bgColor, fgColor) = when (priority.lowercase()) {
+        "high" -> PriorityHigh.copy(alpha = 0.15f) to PriorityHigh
+        "medium" -> PriorityMedium.copy(alpha = 0.15f) to PriorityMedium
+        "low" -> PriorityLow.copy(alpha = 0.15f) to PriorityLow
+        else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Surface(
+        color = bgColor,
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Text(
+            text = priority.ifBlank { "Normal" },
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = fgColor
+        )
     }
 }
