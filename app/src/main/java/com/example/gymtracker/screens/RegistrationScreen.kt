@@ -140,7 +140,6 @@ fun RegistrationScreen(
                                         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                                         if (success) {
                                             navController.navigate("login") {
-                                                popUpTo("registration") { inclusive = true }
                                             }
                                         }
                                     }
@@ -176,7 +175,6 @@ fun RegistrationScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.clickable {
                             navController.navigate("login") {
-                                popUpTo("registration") { inclusive = true }
                             }
                         }
                     )

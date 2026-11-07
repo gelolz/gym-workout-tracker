@@ -83,7 +83,6 @@ fun DashboardScreen(
                             authViewModel?.logout()
                             Toast.makeText(context, "Logged out", Toast.LENGTH_SHORT).show()
                             navController.navigate("login") {
-                                popUpTo(0) { inclusive = true }
                             }
                         }
                     ) {

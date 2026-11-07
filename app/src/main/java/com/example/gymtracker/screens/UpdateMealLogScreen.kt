@@ -40,7 +40,7 @@ fun UpdateMealLogScreen(
     var proteinGramsStr by remember(meal) { mutableStateOf(meal?.proteinGrams?.toString() ?: "") }
     var date by remember(meal) { mutableStateOf(meal?.date ?: "") }
 
-    // Validation State
+
     var nameError by remember { mutableStateOf<String?>(null) }
     var caloriesError by remember { mutableStateOf<String?>(null) }
     var proteinError by remember { mutableStateOf<String?>(null) }

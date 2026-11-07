@@ -125,7 +125,6 @@ fun LoginScreen(
                                         Toast.makeText(context, displayMessage, Toast.LENGTH_SHORT).show()
                                         if (success) {
                                             navController.navigate("dashboard") {
-                                                popUpTo("login") { inclusive = true }
                                             }
                                         }
                                     }

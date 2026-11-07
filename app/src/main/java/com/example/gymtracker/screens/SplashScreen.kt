@@ -34,14 +34,12 @@ fun SplashScreen(
     )
 
     LaunchedEffect(Unit) {
-        delay(1200)
+        delay(1500)
         if (authViewModel.isLoggedIn()) {
             navController.navigate("dashboard") {
-                popUpTo("splash") { inclusive = true }
             }
         } else {
             navController.navigate("login") {
-                popUpTo("splash") { inclusive = true }
             }
         }
     }

@@ -40,22 +40,24 @@ fun AppNavigation() {
     val mealLogRepository = MealLogRepository()
     val authRepository = AuthRepository()
 
-    val authViewModel: AuthViewModel = viewModel(
-        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                @Suppress("UNCHECKED_CAST")
-                return AuthViewModel(authRepository) as T
-            }
-        }
-    )
-
     val viewModel: WorkoutViewModel = viewModel(
         factory = WorkoutRoutineFactory(
             routineRepository,
             goalRepository,
             exerciseRepository,
             workoutLogRepository,
-            mealLogRepository
+            mealLogRepository,
+            authRepository
+        )
+    )
+    val authViewModel: AuthViewModel = viewModel(
+        factory = WorkoutRoutineFactory(
+            routineRepository,
+            goalRepository,
+            exerciseRepository,
+            workoutLogRepository,
+            mealLogRepository,
+            authRepository
         )
     )
 
