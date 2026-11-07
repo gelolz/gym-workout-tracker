@@ -17,14 +17,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.gymtracker.repository.ExerciseItemRepository
-import com.example.gymtracker.repository.FitnessGoalRepository
-import com.example.gymtracker.repository.MealLogRepository
-import com.example.gymtracker.repository.WorkoutLogRepository
 import com.example.gymtracker.models.WorkoutRoutineFactory
-import com.example.gymtracker.repository.WorkoutRoutineRepository
-import com.example.gymtracker.viewmodel.WorkoutViewModel
+import com.example.gymtracker.repository.*
 import com.example.gymtracker.screens.*
+import com.example.gymtracker.viewmodel.AuthViewModel
+import com.example.gymtracker.viewmodel.WorkoutViewModel
 
 sealed class BottomNavItem(val route: String, val title: String, val icon: ImageVector) {
     object Dashboard : BottomNavItem("dashboard", "Dashboard", Icons.Default.Dashboard)
@@ -41,6 +38,16 @@ fun AppNavigation() {
     val goalRepository = FitnessGoalRepository()
     val workoutLogRepository = WorkoutLogRepository()
     val mealLogRepository = MealLogRepository()
+    val authRepository = AuthRepository()
+
+    val authViewModel: AuthViewModel = viewModel(
+        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                @Suppress("UNCHECKED_CAST")
+                return AuthViewModel(authRepository) as T
+            }
+        }
+    )
 
     val viewModel: WorkoutViewModel = viewModel(
         factory = WorkoutRoutineFactory(
@@ -93,12 +100,25 @@ fun AppNavigation() {
     ) { paddingValues ->
         NavHost(
             navController = navController,
-            startDestination = "dashboard",
+            startDestination = "splash",
             modifier = Modifier.padding(paddingValues)
         ) {
-            composable("dashboard") {
-                DashboardScreen(navController, viewModel)
+            // Auth Routes
+            composable("splash") {
+                SplashScreen(navController, authViewModel)
             }
+            composable("login") {
+                LoginScreen(navController, authViewModel)
+            }
+            composable("registration") {
+                RegistrationScreen(navController, authViewModel)
+            }
+
+            // Dashboard
+            composable("dashboard") {
+                DashboardScreen(navController, viewModel, authViewModel)
+            }
+
             // Routines
             composable("routinelist") {
                 RoutineListScreen(navController, viewModel)
@@ -110,6 +130,7 @@ fun AppNavigation() {
                 val id = entry.arguments?.getString("routineid") ?: ""
                 UpdateRoutineScreen(id, navController, viewModel)
             }
+
             // Exercises
             composable("exerciselist") {
                 ExerciseLibraryScreen(navController, viewModel)
@@ -121,6 +142,7 @@ fun AppNavigation() {
                 val id = entry.arguments?.getString("exerciseid") ?: ""
                 UpdateExerciseScreen(id, navController, viewModel)
             }
+
             // Goals
             composable("goallist") {
                 GoalListScreen(navController, viewModel)
@@ -132,6 +154,7 @@ fun AppNavigation() {
                 val id = entry.arguments?.getString("goalid") ?: ""
                 UpdateGoalScreen(id, navController, viewModel)
             }
+
             // Workout Logs
             composable("workoutloglist") {
                 WorkoutLogListScreen(navController, viewModel)
@@ -143,6 +166,7 @@ fun AppNavigation() {
                 val id = entry.arguments?.getString("logid") ?: ""
                 UpdateWorkoutLogScreen(id, navController, viewModel)
             }
+
             // Meal Logs
             composable("mealloglist") {
                 MealLogListScreen(navController, viewModel)

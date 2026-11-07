@@ -25,7 +25,7 @@ class WorkoutRoutineFactory(
                 goalRepository,
                 exerciseRepository,
                 workoutLogRepository,
-                mealLogRepository
+                mealLogRepository,
             ) as T
         }
         throw IllegalArgumentException("Unknown View Model")

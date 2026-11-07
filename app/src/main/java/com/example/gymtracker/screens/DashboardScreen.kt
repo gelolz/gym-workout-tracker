@@ -1,5 +1,6 @@
 package com.example.gymtracker.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -8,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -21,24 +23,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.gymtracker.viewmodel.AuthViewModel
 import com.example.gymtracker.viewmodel.WorkoutViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     navController: NavController,
-    viewModel: WorkoutViewModel
+    viewModel: WorkoutViewModel,
+    authViewModel: AuthViewModel? = null
 ) {
-    val routines = viewModel.routine.value
-    val exercises = viewModel.exercise.value
+    val context = LocalContext.current
     val goals = viewModel.goal.value
     val workoutLogs = viewModel.workoutLogs.value
     val mealLogs = viewModel.mealLogs.value
 
     val completedGoals = goals.count { it.isCompleted }
+    val currentUserEmail = authViewModel?.getLoginUser() ?: "Athlete"
 
     Scaffold(
         topBar = {
@@ -51,7 +56,7 @@ fun DashboardScreen(
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
-                            text = "Track your fitness & nutrition journey",
+                            text = "Welcome, $currentUserEmail",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -60,7 +65,6 @@ fun DashboardScreen(
                 actions = {
                     Surface(
                         modifier = Modifier
-                            .padding(end = 16.dp)
                             .size(40.dp)
                             .clip(CircleShape),
                         color = MaterialTheme.colorScheme.primaryContainer
@@ -72,6 +76,22 @@ fun DashboardScreen(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
+                    }
+
+                    IconButton(
+                        onClick = {
+                            authViewModel?.logout()
+                            Toast.makeText(context, "Logged out", Toast.LENGTH_SHORT).show()
+                            navController.navigate("login") {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                            contentDescription = "Logout",
+                            tint = MaterialTheme.colorScheme.error
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

@@ -1,14 +1,9 @@
 package com.example.gymtracker.models
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
-
-@Entity
 data class ExerciseItem(
-    @PrimaryKey(autoGenerate = true)
     val id: String = "",
     val name: String,
     val muscleGroup: String,
     val defaultSets: Int,
-    val defaultReps: Int,
+    val defaultReps: Int
 )
