@@ -1,10 +1,12 @@
 package com.example.gymtracker.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -33,6 +35,11 @@ fun WorkoutLogListScreen(
     viewModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshAll()
+    }
+
     val logs = viewModel.workoutLogs.value
     val routines = viewModel.routine.value
     var searchQuery by remember { mutableStateOf("") }
@@ -55,7 +62,7 @@ fun WorkoutLogListScreen(
     if (logToDelete != null) {
         AlertDialog(
             onDismissRequest = { logToDelete = null },
-            title = { Text("Delete Workout Log") },
+            title = { Text("Delete Workout Log", fontWeight = FontWeight.Bold) },
             text = { Text("Are you sure you want to delete this workout entry?") },
             confirmButton = {
                 TextButton(
@@ -67,14 +74,15 @@ fun WorkoutLogListScreen(
                         logToDelete = null
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text("Delete", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { logToDelete = null }) {
                     Text("Cancel")
                 }
-            }
+            },
+            shape = RoundedCornerShape(20.dp)
         )
     }
 
@@ -93,9 +101,10 @@ fun WorkoutLogListScreen(
             ExtendedFloatingActionButton(
                 onClick = { navController.navigate("addworkoutlog") },
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Log Workout") },
+                text = { Text("Log Workout", fontWeight = FontWeight.Bold) },
                 containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                shape = CircleShape
             )
         }
     ) { paddingValues ->
@@ -103,7 +112,7 @@ fun WorkoutLogListScreen(
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             OutlinedTextField(
@@ -112,7 +121,7 @@ fun WorkoutLogListScreen(
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text("Search logs by routine or date...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 singleLine = true
             )
 
@@ -128,7 +137,7 @@ fun WorkoutLogListScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = CircleShape,
                             color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.size(64.dp)
                         ) {
@@ -144,7 +153,7 @@ fun WorkoutLogListScreen(
                         Text(
                             text = if (logs.isEmpty()) "No workout logs recorded" else "No matching workout logs",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.Bold
                         )
                         if (logs.isEmpty()) {
                             Text(
@@ -154,9 +163,9 @@ fun WorkoutLogListScreen(
                             )
                             Button(
                                 onClick = { navController.navigate("addworkoutlog") },
-                                shape = RoundedCornerShape(12.dp)
+                                shape = RoundedCornerShape(16.dp)
                             ) {
-                                Text("Log Your First Workout")
+                                Text("Log Your First Workout", fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -189,11 +198,14 @@ fun WorkoutLogCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    ElevatedCard(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onEdit() },
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        tonalElevation = 1.dp
     ) {
         Column(
             modifier = Modifier
@@ -210,15 +222,16 @@ fun WorkoutLogCard(
                     text = routineTitle,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
 
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(8.dp)
+                    shape = CircleShape
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -281,12 +294,12 @@ fun WorkoutLogCard(
             if (log.notes.isNotBlank()) {
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = "📝 ${log.notes}",
-                        modifier = Modifier.padding(8.dp),
+                        modifier = Modifier.padding(10.dp),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

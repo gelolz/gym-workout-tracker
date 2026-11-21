@@ -1,10 +1,12 @@
 package com.example.gymtracker.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -32,6 +34,11 @@ fun MealLogListScreen(
     viewModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshAll()
+    }
+
     val meals = viewModel.mealLogs.value
     var searchQuery by remember { mutableStateOf("") }
     var mealToDelete by remember { mutableStateOf<MealLog?>(null) }
@@ -50,7 +57,7 @@ fun MealLogListScreen(
     if (mealToDelete != null) {
         AlertDialog(
             onDismissRequest = { mealToDelete = null },
-            title = { Text("Delete Meal Log") },
+            title = { Text("Delete Meal Log", fontWeight = FontWeight.Bold) },
             text = { Text("Are you sure you want to delete '${mealToDelete?.mealName}'?") },
             confirmButton = {
                 TextButton(
@@ -62,14 +69,15 @@ fun MealLogListScreen(
                         mealToDelete = null
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text("Delete", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { mealToDelete = null }) {
                     Text("Cancel")
                 }
-            }
+            },
+            shape = RoundedCornerShape(20.dp)
         )
     }
 
@@ -88,9 +96,10 @@ fun MealLogListScreen(
             ExtendedFloatingActionButton(
                 onClick = { navController.navigate("addmeallog") },
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Log Meal") },
+                text = { Text("Log Meal", fontWeight = FontWeight.Bold) },
                 containerColor = MaterialTheme.colorScheme.tertiary,
-                contentColor = MaterialTheme.colorScheme.onTertiary
+                contentColor = MaterialTheme.colorScheme.onTertiary,
+                shape = CircleShape
             )
         }
     ) { paddingValues ->
@@ -98,13 +107,13 @@ fun MealLogListScreen(
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Nutrition Summary Banner
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
             ) {
                 Row(
@@ -155,7 +164,7 @@ fun MealLogListScreen(
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text("Search meals by name or date...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 singleLine = true
             )
 
@@ -171,7 +180,7 @@ fun MealLogListScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = CircleShape,
                             color = MaterialTheme.colorScheme.tertiaryContainer,
                             modifier = Modifier.size(64.dp)
                         ) {
@@ -187,7 +196,7 @@ fun MealLogListScreen(
                         Text(
                             text = if (meals.isEmpty()) "No meals logged yet" else "No matching meals",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.Bold
                         )
                         if (meals.isEmpty()) {
                             Text(
@@ -197,10 +206,10 @@ fun MealLogListScreen(
                             )
                             Button(
                                 onClick = { navController.navigate("addmeallog") },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
                             ) {
-                                Text("Log First Meal")
+                                Text("Log First Meal", fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -230,11 +239,14 @@ fun MealLogCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    ElevatedCard(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onEdit() },
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        tonalElevation = 1.dp
     ) {
         Column(
             modifier = Modifier
@@ -251,16 +263,17 @@ fun MealLogCard(
                     text = meal.mealName,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
 
                 Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(8.dp)
+                    shape = CircleShape
                 ) {
                     Text(
                         text = "🔥 ${meal.calories} kcal",
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -277,11 +290,18 @@ fun MealLogCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    SuggestionChip(
-                        onClick = { },
-                        label = { Text("🥩 ${meal.proteinGrams}g Protein") },
-                        shape = RoundedCornerShape(8.dp)
-                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        shape = CircleShape
+                    ) {
+                        Text(
+                            text = "🥩 ${meal.proteinGrams}g Protein",
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                    }
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

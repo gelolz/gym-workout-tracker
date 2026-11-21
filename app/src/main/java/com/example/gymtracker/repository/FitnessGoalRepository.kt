@@ -20,8 +20,8 @@ class FitnessGoalRepository {
             .addOnSuccessListener {
                 Log.d("GoalRepo", "Goal Added Successfully")
             }
-            .addOnFailureListener {
-                Log.d("GoalRepo", "Error encountered while saving")
+            .addOnFailureListener { e ->
+                Log.e("GoalRepo", "Error encountered while saving", e)
             }
     }
 
@@ -29,7 +29,7 @@ class FitnessGoalRepository {
         db.collection("coll_FitnessGoal")
             .addSnapshotListener { snapshots, exception ->
                 if (exception != null) {
-                    Log.d("GoalRepo", "Error fetching goals: $exception")
+                    Log.e("GoalRepo", "Error fetching goals: $exception")
                     onResult(emptyList())
                 }
                 if (snapshots != null) {
@@ -59,8 +59,8 @@ class FitnessGoalRepository {
             .addOnSuccessListener {
                 Log.d("GoalRepo", "Goal Updated Successfully")
             }
-            .addOnFailureListener {
-                Log.d("GoalRepo", "Error updating goal")
+            .addOnFailureListener { e ->
+                Log.e("GoalRepo", "Error updating goal", e)
             }
     }
 

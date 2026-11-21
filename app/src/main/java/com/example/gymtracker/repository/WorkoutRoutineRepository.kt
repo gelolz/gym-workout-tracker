@@ -19,8 +19,8 @@ class WorkoutRoutineRepository {
             .addOnSuccessListener {
                 Log.d("RoutineRepo", "Routine Added Successfully")
             }
-            .addOnFailureListener {
-                Log.d("RoutineRepo", "Error encountered while saving")
+            .addOnFailureListener { e ->
+                Log.e("RoutineRepo", "Error encountered while saving", e)
             }
     }
 
@@ -28,7 +28,7 @@ class WorkoutRoutineRepository {
         db.collection("coll_WorkoutRoutines")
             .addSnapshotListener { snapshots, exception ->
                 if (exception != null) {
-                    Log.d("RoutineRepo", "Error fetching routines: $exception")
+                    Log.e("RoutineRepo", "Error fetching routines: $exception")
                     onResult(emptyList())
                 }
                 if (snapshots != null) {
@@ -56,8 +56,8 @@ class WorkoutRoutineRepository {
             .addOnSuccessListener {
                 Log.d("RoutineRepo", "Routine Updated Successfully")
             }
-            .addOnFailureListener {
-                Log.d("RoutineRepo", "Error updating routine")
+            .addOnFailureListener { e ->
+                Log.e("RoutineRepo", "Error updating routine", e)
             }
     }
 
@@ -67,8 +67,8 @@ class WorkoutRoutineRepository {
             .addOnSuccessListener {
                 Log.d("RoutineRepo", "Routine Deleted Successfully")
             }
-            .addOnFailureListener {
-                Log.d("RoutineRepo", "Error deleting routine")
+            .addOnFailureListener { e ->
+                Log.e("RoutineRepo", "Error deleting routine", e)
             }
     }
 }

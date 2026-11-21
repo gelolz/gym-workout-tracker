@@ -37,16 +37,26 @@ class WorkoutViewModel(
     private val _mealLogs = mutableStateOf<List<MealLog>>(emptyList())
     val mealLogs: State<List<MealLog>> = _mealLogs
 
+    private var isListenersInitialized = false
+
     init {
-        getRoutine()
-        getExercise()
-        getGoal()
-        getWorkoutLog()
-        getMealLog()
+        refreshAll()
+    }
+
+    fun refreshAll() {
+        if (!isListenersInitialized) {
+            isListenersInitialized = true
+            getRoutine()
+            getExercise()
+            getGoal()
+            getWorkoutLog()
+            getMealLog()
+        }
     }
 
     // Routine CRUD
     fun deleteRoutine(id: String) {
+        _routines.value = _routines.value.filter { it.id != id }
         workoutRepository.deleteRoutine(id)
     }
 
@@ -55,26 +65,33 @@ class WorkoutViewModel(
         targetMuscle: String,
         difficulty: String
     ) {
+        val tempId = System.currentTimeMillis().toString()
         val routineModel = WorkoutRoutine(
+            id = tempId,
             title = title,
             targetMuscle = targetMuscle,
             difficulty = difficulty
         )
+        _routines.value = _routines.value + routineModel
         workoutRepository.addRoutine(routineModel)
     }
 
     fun updateRoutine(routine: WorkoutRoutine) {
+        _routines.value = _routines.value.map { if (it.id == routine.id) routine else it }
         workoutRepository.updateRoutine(routine)
     }
 
     fun getRoutine() {
         workoutRepository.getRoutine { result ->
-            _routines.value = result
+            if (result.isNotEmpty()) {
+                _routines.value = result
+            }
         }
     }
 
     // Exercise CRUD
     fun deleteExercise(id: String) {
+        _exercise.value = _exercise.value.filter { it.id != id }
         exerciseRepository.deleteExercise(id)
     }
 
@@ -84,27 +101,34 @@ class WorkoutViewModel(
         sets: Int,
         reps: Int
     ) {
+        val tempId = System.currentTimeMillis().toString()
         val exerciseModel = ExerciseItem(
+            id = tempId,
             name = name,
             muscleGroup = muscleGroup,
             defaultSets = sets,
             defaultReps = reps
         )
+        _exercise.value = _exercise.value + exerciseModel
         exerciseRepository.addExercise(exerciseModel)
     }
 
     fun updateExercise(exercise: ExerciseItem) {
+        _exercise.value = _exercise.value.map { if (it.id == exercise.id) exercise else it }
         exerciseRepository.updateExercise(exercise)
     }
 
     fun getExercise() {
         exerciseRepository.getExercise { result ->
-            _exercise.value = result
+            if (result.isNotEmpty()) {
+                _exercise.value = result
+            }
         }
     }
 
     // Goal CRUD
     fun deleteGoal(id: String) {
+        _goal.value = _goal.value.filter { it.id != id }
         goalRepository.deleteGoal(id)
     }
 
@@ -114,27 +138,34 @@ class WorkoutViewModel(
         priority: String,
         isCompleted: Boolean
     ) {
+        val tempId = System.currentTimeMillis().toString()
         val goalModel = FitnessGoal(
+            id = tempId,
             goalName = goalName,
             targetDate = targetDate,
             priority = priority,
             isCompleted = isCompleted
         )
+        _goal.value = _goal.value + goalModel
         goalRepository.addGoal(goalModel)
     }
 
     fun updateGoal(goal: FitnessGoal) {
+        _goal.value = _goal.value.map { if (it.id == goal.id) goal else it }
         goalRepository.updateGoal(goal)
     }
 
     fun getGoal() {
         goalRepository.getGoal { result ->
-            _goal.value = result
+            if (result.isNotEmpty()) {
+                _goal.value = result
+            }
         }
     }
 
     // WorkoutLog CRUD
     fun deleteWorkoutLog(id: String) {
+        _workoutLogs.value = _workoutLogs.value.filter { it.id != id }
         workoutLogRepository.deleteWorkoutLog(id)
     }
 
@@ -144,27 +175,34 @@ class WorkoutViewModel(
         durationMinutes: Int,
         notes: String
     ) {
+        val tempId = System.currentTimeMillis().toString()
         val log = WorkoutLog(
+            id = tempId,
             routineId = routineId,
             date = date,
             durationMinutes = durationMinutes,
             notes = notes
         )
+        _workoutLogs.value = _workoutLogs.value + log
         workoutLogRepository.addWorkoutLog(log)
     }
 
     fun updateWorkoutLog(log: WorkoutLog) {
+        _workoutLogs.value = _workoutLogs.value.map { if (it.id == log.id) log else it }
         workoutLogRepository.updateWorkoutLog(log)
     }
 
     fun getWorkoutLog() {
         workoutLogRepository.getWorkoutLog { result ->
-            _workoutLogs.value = result
+            if (result.isNotEmpty()) {
+                _workoutLogs.value = result
+            }
         }
     }
 
     // MealLog CRUD
     fun deleteMealLog(id: String) {
+        _mealLogs.value = _mealLogs.value.filter { it.id != id }
         mealLogRepository.deleteMealLog(id)
     }
 
@@ -174,22 +212,28 @@ class WorkoutViewModel(
         proteinGrams: Int,
         date: String
     ) {
+        val tempId = System.currentTimeMillis().toString()
         val log = MealLog(
+            id = tempId,
             mealName = mealName,
             calories = calories,
             proteinGrams = proteinGrams,
             date = date
         )
+        _mealLogs.value = _mealLogs.value + log
         mealLogRepository.addMealLog(log)
     }
 
     fun updateMealLog(log: MealLog) {
+        _mealLogs.value = _mealLogs.value.map { if (it.id == log.id) log else it }
         mealLogRepository.updateMealLog(log)
     }
 
     fun getMealLog() {
         mealLogRepository.getMealLog { result ->
-            _mealLogs.value = result
+            if (result.isNotEmpty()) {
+                _mealLogs.value = result
+            }
         }
     }
 }

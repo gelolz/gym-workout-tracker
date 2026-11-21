@@ -1,10 +1,12 @@
 package com.example.gymtracker.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -23,10 +25,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.gymtracker.models.FitnessGoal
-import com.example.gymtracker.viewmodel.WorkoutViewModel
 import com.example.gymtracker.ui.theme.PriorityHigh
 import com.example.gymtracker.ui.theme.PriorityLow
 import com.example.gymtracker.ui.theme.PriorityMedium
+import com.example.gymtracker.viewmodel.WorkoutViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,6 +37,11 @@ fun GoalListScreen(
     viewModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshAll()
+    }
+
     val goals = viewModel.goal.value
     var selectedFilterTab by remember { mutableIntStateOf(0) } // 0: All, 1: In Progress, 2: Completed
     var goalToDelete by remember { mutableStateOf<FitnessGoal?>(null) }
@@ -50,7 +57,7 @@ fun GoalListScreen(
     if (goalToDelete != null) {
         AlertDialog(
             onDismissRequest = { goalToDelete = null },
-            title = { Text("Delete Goal") },
+            title = { Text("Delete Goal", fontWeight = FontWeight.Bold) },
             text = { Text("Are you sure you want to delete '${goalToDelete?.goalName}'?") },
             confirmButton = {
                 TextButton(
@@ -62,14 +69,15 @@ fun GoalListScreen(
                         goalToDelete = null
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text("Delete", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { goalToDelete = null }) {
                     Text("Cancel")
                 }
-            }
+            },
+            shape = RoundedCornerShape(20.dp)
         )
     }
 
@@ -88,9 +96,10 @@ fun GoalListScreen(
             ExtendedFloatingActionButton(
                 onClick = { navController.navigate("addgoal") },
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Add Goal") },
+                text = { Text("Add Goal", fontWeight = FontWeight.Bold) },
                 containerColor = MaterialTheme.colorScheme.tertiary,
-                contentColor = MaterialTheme.colorScheme.onTertiary
+                contentColor = MaterialTheme.colorScheme.onTertiary,
+                shape = CircleShape
             )
         }
     ) { paddingValues ->
@@ -98,7 +107,7 @@ fun GoalListScreen(
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Tab Row Filter
@@ -140,7 +149,7 @@ fun GoalListScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = CircleShape,
                             color = MaterialTheme.colorScheme.tertiaryContainer,
                             modifier = Modifier.size(64.dp)
                         ) {
@@ -156,7 +165,7 @@ fun GoalListScreen(
                         Text(
                             text = if (goals.isEmpty()) "No fitness goals set yet" else "No goals in this tab",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.Bold
                         )
                         if (goals.isEmpty()) {
                             Text(
@@ -166,10 +175,10 @@ fun GoalListScreen(
                             )
                             Button(
                                 onClick = { navController.navigate("addgoal") },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
                             ) {
-                                Text("Add First Goal")
+                                Text("Add First Goal", fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -204,11 +213,14 @@ fun GoalCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    ElevatedCard(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onEdit() },
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        tonalElevation = 1.dp
     ) {
         Column(
             modifier = Modifier
@@ -250,10 +262,10 @@ fun GoalCard(
             ) {
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(8.dp)
+                    shape = CircleShape
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
@@ -266,6 +278,7 @@ fun GoalCard(
                         Text(
                             text = goal.targetDate.ifBlank { "No target date" },
                             style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -303,11 +316,11 @@ fun PriorityBadge(priority: String) {
 
     Surface(
         color = bgColor,
-        shape = RoundedCornerShape(8.dp)
+        shape = CircleShape
     ) {
         Text(
             text = priority.ifBlank { "Normal" },
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
             color = fgColor

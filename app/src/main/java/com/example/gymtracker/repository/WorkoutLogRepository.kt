@@ -20,8 +20,8 @@ class WorkoutLogRepository {
             .addOnSuccessListener {
                 Log.d("WorkoutLogRepo", "Workout Log Added Successfully")
             }
-            .addOnFailureListener {
-                Log.d("WorkoutLogRepo", "Error encountered while saving workout log")
+            .addOnFailureListener { e ->
+                Log.e("WorkoutLogRepo", "Error encountered while saving workout log", e)
             }
     }
 
@@ -29,12 +29,12 @@ class WorkoutLogRepository {
         db.collection("coll_WorkoutLogs")
             .addSnapshotListener { snapshots, exception ->
                 if (exception != null) {
-                    Log.d("WorkoutLogRepo", "Error fetching workout logs: $exception")
+                    Log.e("WorkoutLogRepo", "Error fetching workout logs: $exception")
                     onResult(emptyList())
                 }
                 if (snapshots != null) {
                     val logs = snapshots.documents.map { document ->
-                        val durationVal = (document.get("durationMinutes") as? Long)?.toInt()
+                        val durationVal = (document.get("durationMinutes") as? Number)?.toInt()
                             ?: document.getString("durationMinutes")?.toIntOrNull() ?: 0
 
                         WorkoutLog(
@@ -62,8 +62,8 @@ class WorkoutLogRepository {
             .addOnSuccessListener {
                 Log.d("WorkoutLogRepo", "Workout Log Updated Successfully")
             }
-            .addOnFailureListener {
-                Log.d("WorkoutLogRepo", "Error updating workout log")
+            .addOnFailureListener { e ->
+                Log.e("WorkoutLogRepo", "Error updating workout log", e)
             }
     }
 

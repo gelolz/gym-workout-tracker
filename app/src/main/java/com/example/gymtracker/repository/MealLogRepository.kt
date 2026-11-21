@@ -20,8 +20,8 @@ class MealLogRepository {
             .addOnSuccessListener {
                 Log.d("MealLogRepo", "Meal Log Added Successfully")
             }
-            .addOnFailureListener {
-                Log.d("MealLogRepo", "Error encountered while saving meal log")
+            .addOnFailureListener { e ->
+                Log.e("MealLogRepo", "Error encountered while saving meal log", e)
             }
     }
 
@@ -29,14 +29,14 @@ class MealLogRepository {
         db.collection("coll_MealLogs")
             .addSnapshotListener { snapshots, exception ->
                 if (exception != null) {
-                    Log.d("MealLogRepo", "Error fetching meal logs: $exception")
+                    Log.e("MealLogRepo", "Error fetching meal logs: $exception")
                     onResult(emptyList())
                 }
                 if (snapshots != null) {
                     val logs = snapshots.documents.map { document ->
-                        val calVal = (document.get("calories") as? Long)?.toInt()
+                        val calVal = (document.get("calories") as? Number)?.toInt()
                             ?: document.getString("calories")?.toIntOrNull() ?: 0
-                        val proteinVal = (document.get("proteinGrams") as? Long)?.toInt()
+                        val proteinVal = (document.get("proteinGrams") as? Number)?.toInt()
                             ?: document.getString("proteinGrams")?.toIntOrNull() ?: 0
 
                         MealLog(
@@ -64,8 +64,8 @@ class MealLogRepository {
             .addOnSuccessListener {
                 Log.d("MealLogRepo", "Meal Log Updated Successfully")
             }
-            .addOnFailureListener {
-                Log.d("MealLogRepo", "Error updating meal log")
+            .addOnFailureListener { e ->
+                Log.e("MealLogRepo", "Error updating meal log", e)
             }
     }
 

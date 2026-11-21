@@ -1,10 +1,12 @@
 package com.example.gymtracker.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -22,10 +24,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.gymtracker.models.WorkoutRoutine
-import com.example.gymtracker.viewmodel.WorkoutViewModel
 import com.example.gymtracker.ui.theme.AdvancedRed
 import com.example.gymtracker.ui.theme.BeginnerGreen
 import com.example.gymtracker.ui.theme.IntermediateAmber
+import com.example.gymtracker.viewmodel.WorkoutViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,6 +36,11 @@ fun RoutineListScreen(
     viewModel: WorkoutViewModel
 ) {
     val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshAll()
+    }
+
     val routines = viewModel.routine.value
     var searchQuery by remember { mutableStateOf("") }
     var routineToDelete by remember { mutableStateOf<WorkoutRoutine?>(null) }
@@ -50,7 +57,7 @@ fun RoutineListScreen(
     if (routineToDelete != null) {
         AlertDialog(
             onDismissRequest = { routineToDelete = null },
-            title = { Text("Delete Routine") },
+            title = { Text("Delete Routine", fontWeight = FontWeight.Bold) },
             text = { Text("Are you sure you want to delete '${routineToDelete?.title}'?") },
             confirmButton = {
                 TextButton(
@@ -62,14 +69,15 @@ fun RoutineListScreen(
                         routineToDelete = null
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text("Delete", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { routineToDelete = null }) {
                     Text("Cancel")
                 }
-            }
+            },
+            shape = RoundedCornerShape(20.dp)
         )
     }
 
@@ -88,9 +96,10 @@ fun RoutineListScreen(
             ExtendedFloatingActionButton(
                 onClick = { navController.navigate("addroutine") },
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Add Routine") },
+                text = { Text("Add Routine", fontWeight = FontWeight.Bold) },
                 containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                shape = CircleShape
             )
         }
     ) { paddingValues ->
@@ -98,16 +107,16 @@ fun RoutineListScreen(
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Search routine or muscle target...") },
+                placeholder = { Text("Search routine or target muscle...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 singleLine = true
             )
 
@@ -123,7 +132,7 @@ fun RoutineListScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = CircleShape,
                             color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.size(64.dp)
                         ) {
@@ -139,19 +148,19 @@ fun RoutineListScreen(
                         Text(
                             text = if (searchQuery.isBlank()) "No workout routines yet" else "No routines match '$searchQuery'",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.Bold
                         )
                         if (searchQuery.isBlank()) {
                             Text(
-                                text = "Create custom training plans to hit your goals",
+                                text = "Create custom training splits to reach your goals",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Button(
                                 onClick = { navController.navigate("addroutine") },
-                                shape = RoundedCornerShape(12.dp)
+                                shape = RoundedCornerShape(16.dp)
                             ) {
-                                Text("Create First Routine")
+                                Text("Create First Routine", fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -181,11 +190,14 @@ fun RoutineCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    ElevatedCard(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onEdit() },
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        tonalElevation = 1.dp
     ) {
         Column(
             modifier = Modifier
@@ -202,6 +214,7 @@ fun RoutineCard(
                     text = routine.title,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
                 DifficultyChip(difficulty = routine.difficulty)
@@ -212,11 +225,18 @@ fun RoutineCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                SuggestionChip(
-                    onClick = { },
-                    label = { Text("🎯 ${routine.targetMuscle}") },
-                    shape = RoundedCornerShape(8.dp)
-                )
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+                    shape = CircleShape
+                ) {
+                    Text(
+                        text = "🎯 ${routine.targetMuscle}",
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
 
                 Row {
                     IconButton(onClick = onEdit) {
@@ -250,12 +270,12 @@ fun DifficultyChip(difficulty: String) {
 
     Surface(
         color = chipBg,
-        shape = RoundedCornerShape(8.dp)
+        shape = CircleShape
     ) {
         Text(
             text = difficulty.ifBlank { "General" },
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
             color = chipFg
         )

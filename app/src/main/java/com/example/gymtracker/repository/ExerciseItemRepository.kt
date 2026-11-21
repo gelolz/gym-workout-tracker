@@ -20,8 +20,8 @@ class ExerciseItemRepository {
             .addOnSuccessListener {
                 Log.d("ExerciseRepo", "Exercise Added Successfully")
             }
-            .addOnFailureListener {
-                Log.d("ExerciseRepo", "Error encountered while saving")
+            .addOnFailureListener { e ->
+                Log.e("ExerciseRepo", "Error encountered while saving", e)
             }
     }
 
@@ -29,14 +29,14 @@ class ExerciseItemRepository {
         db.collection("coll_ExerciseItems")
             .addSnapshotListener { snapshots, exception ->
                 if (exception != null) {
-                    Log.d("ExerciseRepo", "Error fetching exercises: $exception")
+                    Log.e("ExerciseRepo", "Error fetching exercises: $exception")
                     onResult(emptyList())
                 }
                 if (snapshots != null) {
                     val exercise = snapshots.documents.map { document ->
-                        val setsVal = (document.get("defaultSets") as? Long)?.toInt()
+                        val setsVal = (document.get("defaultSets") as? Number)?.toInt()
                             ?: document.getString("defaultSets")?.toIntOrNull() ?: 0
-                        val repsVal = (document.get("defaultReps") as? Long)?.toInt()
+                        val repsVal = (document.get("defaultReps") as? Number)?.toInt()
                             ?: document.getString("defaultReps")?.toIntOrNull() ?: 0
 
                         ExerciseItem(
@@ -64,8 +64,8 @@ class ExerciseItemRepository {
             .addOnSuccessListener {
                 Log.d("ExerciseRepo", "Exercise Updated Successfully")
             }
-            .addOnFailureListener {
-                Log.d("ExerciseRepo", "Error updating exercise" )
+            .addOnFailureListener { e ->
+                Log.e("ExerciseRepo", "Error updating exercise", e)
             }
     }
 
@@ -75,8 +75,8 @@ class ExerciseItemRepository {
             .addOnSuccessListener {
                 Log.d("ExerciseRepo", "Exercise Deleted Successfully")
             }
-            .addOnFailureListener {
-                Log.d("ExerciseRepo", "Error deleting exercise")
+            .addOnFailureListener { e ->
+                Log.e("ExerciseRepo", "Error deleting exercise", e)
             }
     }
 }
